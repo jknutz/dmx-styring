@@ -1,0 +1,91 @@
+# DMX-styring
+
+Brugervenlig lysstyring i browseren. Lamper hentes fra **Open Fixture Library**, og det hele kan fjernstyres fra **Bitfocus Companion**.
+
+## Windows-program (anbefalet)
+
+Installer **`dist/DMX-styring-Setup-0.1.2.exe`**. Det kræver ikke Node.js eller andet.
+- Programmet får eget vindue, et ikon på skrivebordet og i startmenuen og et ikon ved uret.
+- **Luk vinduet** = programmet kører videre ved uret, så lyset ikke går ud. Vælg **Afslut DMX-styring** i menuen ved uret for at stoppe det.
+- Højreklik på ikonet ved uret: adresse til telefon/iPad, **Start med Windows**, datamappen og Companion-modulet.
+- Data gemmes i `%APPDATA%\DMX-styring\data`. Har du et show fra udviklingsudgaven, så brug **Gem backup** og **Indlæs backup** under Lamper.
+
+Første gang:
+- Windows kan vise **"Windows beskyttede din pc"**, fordi programmet ikke er signeret. Klik **Flere oplysninger → Kør alligevel**.
+- Windows Firewall spørger, om programmet må bruge netværket. Sæt flueben ved **Private netværk**, så telefon, iPad og Companion kan forbinde.
+
+Byg en ny installer efter ændringer i koden: `npm install` og derefter `npm run dist`.
+
+## Start uden installation (udvikling)
+
+Dobbeltklik på **`Start DMX-styring.bat`**. Browseren åbner på <http://localhost:8080>.
+Fra telefon eller iPad på samme netværk: brug adressen, der vises i det sorte vindue.
+
+Kræver [Node.js](https://nodejs.org) 18 eller nyere. Kør ikke denne og Windows-programmet samtidig, for de bruger samme port.
+
+## Sådan bruges det
+
+1. **Lamper** → "+ Tilføj lampe" → søg efter modellen → vælg den kanal-mode, lampen står i → Tilføj.
+2. **Udgange** → vælg din dongle/udgang for hvert univers → "Gem og forbind". Herefter forbinder programmet selv: ved opstart, når donglen sættes i (også i en anden USB-port) og hvis den falder ud. Imens står der "Søger efter donglen …".
+3. **Live** → tryk på lamper for at vælge dem → styr lysstyrke, farve og kanaler.
+4. **Scener** → "Gem nuværende lys som scene". Scener startes med et tryk, med tasterne 1–9 eller fra Companion.
+5. **Effekter** → "+ Ny effekt". Vælg mønster (løbelys, bølge, puls, blink, glimt, regnbue, farveskift, cirkel, 8-tal), lamper, hastighed, spredning og retning. Ændringer slår igennem, mens effekten kører. En ny scene eller effekt overtager automatisk fra den effekt, der kørte før, og "Sluk alt" stopper alt. Fra Companion: `/dmx/effect/<nr>/toggle`.
+
+Tastatur: `B` = blackout, `1–9` = scene, `Esc` = ryd valg, Shift+klik = vælg række.
+
+## Udgange
+
+| Udgang | Status |
+|---|---|
+| ENTTEC DMX USB Pro (og kompatible, fx DMXking ultraDMX) | Understøttet |
+| ENTTEC Open DMX / FTDI-dongles | Understøttet (timing afhænger af PC'en) |
+| Art-Net | Understøttet |
+| sACN / E1.31 | Understøttet |
+| ADJ MyDMX 2.0 / 2.1 | Understøttet (afprøvet med lamper): bruger Nicolaudies `DasHard2006.dll` |
+| ChamSys MagicDMX | **Kun via MagicQ som bro** (uprøvet, se nedenfor) |
+
+### MyDMX 2.0 / 2.1 (afprøvet med SIUDI-9C)
+1. Installer MyDMX-softwaren fra ADJ, så Windows-driveren til donglen kommer på PC'en.
+2. MyDMX 2.1 har ikke `DasHard2006.dll` med. Hent Nicolaudies udviklerpakke [siudi_usb_developerkit.exe](https://storage.googleapis.com/nicolaudie-eu-software/dmxsoft/siudi_usb_developerkit.exe), og pak den ud. DLL'en ligger i `siudiUsb_developerkit\src\`.
+3. Under Udgange: vælg "ADJ MyDMX 2.0", og angiv den fulde sti, fx `C:\siudi\siudiUsb_developerkit\src\DasHard2006.dll`. DLL-type: 32-bit.
+4. **Har MyDMX været åben, så tag donglen ud og sæt den i igen.** MyDMX holder fast i donglen, selv efter at programmet er lukket. Ellers giver DMX-styring fejlen "Interface ikke fundet (kode -1)".
+
+### ChamSys-dongle via MagicQ (uprøvet)
+DMX-styring kan ikke tale direkte med ChamSys-donglen, men ChamSys' eget gratis MagicQ kan måske sende lyset videre:
+1. I DMX-styring: sæt et univers til **Art-Net**, IP `127.0.0.1`, Art-Net univers fx `1`.
+2. I MagicQ: *Setup → DMX I/O*. På univers 1: **Out Type** = MagicDMX, **In Type** = Art-Net, **In Uni** = 1, og vælg *Merge* (eller "Yes, Loop").
+3. Brug ikke det samme Art-Net-univers til både ind og ud i MagicQ.
+
+Bemærk: Ifølge MagicQ-manualen kan MagicQ køre i demo-tilstand, når der kun er en MagicDMX tilsluttet. Det skal afprøves på din opsætning.
+
+Begge dongles kan bruges samtidig, fx MyDMX på univers 1 og ChamSys (via MagicQ) på univers 2.
+
+## Rum
+Fanen **Rum** viser rummet set ovenfra med lamperne. Hver lampe vises med den farve og lysstyrke, den har lige nu, og med en lysstråle. Strobe vises med ⚡. Under planen står en liste over de lamper, der lyser, og hvad de gør.
+- **Styr lys**: tryk på lamper i rummet for at vælge og styre dem.
+- **Flyt lamper**: træk dem på plads. Drej dem med scrollhjulet eller knapperne.
+- **Tegn rum**: tegn vægge (klik, klik), områder (træk) og sæt rummets mål.
+- **📷 Billede → rum**: tag et foto eller vælg en tegning. Brug billedet som baggrund og tegn ovenpå, eller lad Claude (AI) omdanne det til en plan. AI kræver en Anthropic API-nøgle. Den gemmes i `data/secrets.json` og kommer ikke med i backup.
+
+## Bitfocus Companion
+
+### Companion-modul (anbefalet)
+I mappen `companion-module/` ligger et færdigt modul: `dmx-styring-0.1.0.tgz`.
+1. I Companion: gå til **Modules** → **Import module package**, og vælg `.tgz`-filen.
+   (Har din Companion ikke den knap: åbn Companions startvindue → tandhjulet → *Developer modules path*, og vælg mappen `dmx-styring`.)
+2. Tilføj forbindelsen **DMX-styring** med IP `127.0.0.1` (eller PC'ens IP) og port `8080`.
+3. Under **Presets → DMX-styring** ligger færdige knapper til hver scene (med navn og farve), Sluk alt, Blackout, Master +/− og hver lampe.
+
+Modulet har handlinger, feedback (scene aktiv, blackout, lampe tændt) og variabler (`master`, `active_scene_name` osv.).
+
+### Uden modul
+Se fanen **Companion** i programmet. Kort fortalt:
+
+- Tilføj forbindelsen **Generic: OSC** med port `9000` og send fx `/dmx/scene/1/go`.
+- Eller **Generic: HTTP Requests** med fx `http://<pc>:8080/api/cmd/scene/1/go`.
+- Feedback (aktiv scene, master, blackout) kan sendes tilbage til Companion via OSC.
+
+## Filer
+
+- `data/show.json`: dit show (lamper, scener, udgange). Gem backup fra fanen Lamper.
+- `data/ofl-cache/`: hentede lampedata fra Open Fixture Library (virker offline bagefter).

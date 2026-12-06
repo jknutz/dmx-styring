@@ -1,0 +1,81 @@
+{
+  "name": "dmx-styring",
+  "productName": "DMX-styring",
+  "version": "0.1.2",
+  "description": "Brugervenlig DMX-styring med Open Fixture Library og Bitfocus Companion",
+  "author": "Jens-Henrik",
+  "main": "electron/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "serialport": "^13.0.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dk.dmxstyring.app",
+    "productName": "DMX-styring",
+    "copyright": "© 2026 Jens-Henrik",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "server.js",
+      "engine.js",
+      "ofl.js",
+      "osc.js",
+      "ai-room.js",
+      "effects.js",
+      "paths.js",
+      "outputs/**",
+      "public/**",
+      "electron/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "outputs/dashard-bridge.ps1"
+    ],
+    "extraResources": [
+      {
+        "from": "companion-module/dmx-styring-0.1.0.tgz",
+        "to": "companion-module/dmx-styring-0.1.0.tgz"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DMX-styring",
+      "runAfterFinish": true,
+      "installerLanguages": [
+        "da_DK"
+      ],
+      "language": "1030",
+      "artifactName": "DMX-styring-Setup-${version}.exe"
+    },
+    "npmRebuild": false
+  }
+}

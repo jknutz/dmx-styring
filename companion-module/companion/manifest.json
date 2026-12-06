@@ -1,0 +1,16 @@
+{
+  "id": "dmx-styring",
+  "name": "dmx-styring",
+  "shortname": "dmx",
+  "description": "Styr DMX-styring: scener, master, blackout og lamper",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "",
+  "bugs": "",
+  "maintainers": [{ "name": "Jens-Henrik" }],
+  "runtime": { "type": "node22", "api": "nodejs-ipc", "apiVersion": "0.0.0", "entrypoint": "../src/main.js" },
+  "legacyIds": [],
+  "manufacturer": "DMX-styring",
+  "products": ["DMX-styring"],
+  "keywords": ["dmx", "lys", "light"]
+}

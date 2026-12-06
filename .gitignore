@@ -1,0 +1,20 @@
+# Installeres med npm install
+node_modules/
+
+# Byggede installere (lægges på GitHub under Releases i stedet)
+dist/
+
+# Dine egne data: show, OFL-cache og API-nøgle
+data/
+
+# Companion-modulets byggefiler
+companion-module/pkg/
+
+# Windows/editor
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Ikke en del af styringssoftwaren
+dongle/
+.claude/
