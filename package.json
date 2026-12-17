@@ -1,7 +1,7 @@
 {
   "name": "dmx-styring",
   "productName": "DMX-styring",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Brugervenlig DMX-styring med Open Fixture Library og Bitfocus Companion",
   "author": "Jens-Henrik",
   "main": "electron/main.js",

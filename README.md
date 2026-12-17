@@ -4,7 +4,7 @@ Brugervenlig lysstyring i browseren. Lamper hentes fra **Open Fixture Library**,
 
 ## Windows-program (anbefalet)
 
-Installer **`dist/DMX-styring-Setup-0.1.2.exe`**. Det kræver ikke Node.js eller andet.
+Installer **`dist/DMX-styring-Setup-0.1.3.exe`**. Det kræver ikke Node.js eller andet.
 - Programmet får eget vindue, et ikon på skrivebordet og i startmenuen og et ikon ved uret.
 - **Luk vinduet** = programmet kører videre ved uret, så lyset ikke går ud. Vælg **Afslut DMX-styring** i menuen ved uret for at stoppe det.
 - Højreklik på ikonet ved uret: adresse til telefon/iPad, **Start med Windows**, datamappen og Companion-modulet.
@@ -26,7 +26,7 @@ Kræver [Node.js](https://nodejs.org) 18 eller nyere. Kør ikke denne og Windows
 ## Sådan bruges det
 
 1. **Lamper** → "+ Tilføj lampe" → søg efter modellen → vælg den kanal-mode, lampen står i → Tilføj.
-2. **Udgange** → vælg din dongle/udgang for hvert univers → "Gem og forbind". Herefter forbinder programmet selv: ved opstart, når donglen sættes i (også i en anden USB-port) og hvis den falder ud. Imens står der "Søger efter donglen …".
+2. **Udgange** → vælg din dongle/udgang for hvert univers → "Gem og forbind". Herefter forbinder programmet selv: ved opstart, når donglen sættes i (også i en anden USB-port) og hvis den falder ud. Imens står der "Søger efter donglen …". En ENTTEC-dongle meldes først "aktiv", når den har svaret, og står den gemte port forkert, leder programmet selv efter donglen på USB-portene. Bluetooth-porte vises ikke.
 3. **Live** → tryk på lamper for at vælge dem → styr lysstyrke, farve og kanaler.
 4. **Scener** → "Gem nuværende lys som scene". Scener startes med et tryk, med tasterne 1–9 eller fra Companion.
 5. **Effekter** → "+ Ny effekt". Vælg mønster (løbelys, bølge, puls, blink, glimt, regnbue, farveskift, cirkel, 8-tal), lamper, hastighed, spredning og retning. Ændringer slår igennem, mens effekten kører. En ny scene eller effekt overtager automatisk fra den effekt, der kørte før, og "Sluk alt" stopper alt. Fra Companion: `/dmx/effect/<nr>/toggle`.

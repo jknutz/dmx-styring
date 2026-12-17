@@ -17,17 +17,48 @@ class BaseOutput {
 }
 
 // ---------- ENTTEC DMX USB Pro (og kompatible: DMXking ultraDMX, m.fl.) ----------
+// Spørg donglen, om den er en ENTTEC Pro (label 3 = parametre, label 10 = serienummer).
+// Uden svar er det en forkert port (fx Bluetooth), og så meldes den ikke som aktiv.
+const PROBE_MS = 1500;
+function probeEnttec(port) {
+  return new Promise((resolve) => {
+    let buf = Buffer.alloc(0);
+    const done = (ok) => { clearTimeout(t); port.off('data', onData); resolve(ok); };
+    const onData = (d) => {
+      buf = Buffer.concat([buf, d]).slice(-600);
+      for (let i = 0; i + 4 < buf.length; i++) {
+        if (buf[i] !== 0x7e || (buf[i + 1] !== 3 && buf[i + 1] !== 10)) continue;
+        const end = i + 4 + (buf[i + 2] | (buf[i + 3] << 8));
+        if (end < buf.length && buf[end] === 0xe7) return done(true);
+      }
+    };
+    const t = setTimeout(() => done(false), PROBE_MS);
+    port.on('data', onData);
+    port.write(Buffer.from([0x7e, 3, 2, 0, 0, 0, 0xe7, 0x7e, 10, 0, 0, 0xe7]), () => {});
+  });
+}
+function closeQuietly(port) {
+  return new Promise((r) => { const t = setTimeout(r, 1000); try { port.close(() => { clearTimeout(t); r(); }); } catch { clearTimeout(t); r(); } });
+}
+
 class EnttecPro extends BaseOutput {
   async open() {
     if (!SerialPort) throw new Error('serialport-modulet mangler');
     this.port = new SerialPort({ path: this.cfg.port, baudRate: 57600, autoOpen: false });
     await new Promise((res, rej) => this.port.open((e) => (e ? rej(e) : res())));
     this.port.on('error', (e) => this.setError(e));
+    this.status = 'starter';
+    if (!(await probeEnttec(this.port))) {
+      await closeQuietly(this.port);
+      this.port = null;
+      this.status = 'lukket';
+      throw new Error(`Ingen ENTTEC-dongle svarer på ${this.cfg.port}`);
+    }
     this.port.on('close', () => { if (this.status !== 'fejl') this.status = 'lukket'; });
     this.status = 'aktiv';
   }
   send(data) {
-    if (!this.port?.isOpen || this.busy) return;
+    if (this.status !== 'aktiv' || !this.port?.isOpen || this.busy) return;
     const len = data.length + 1;
     const pkt = Buffer.alloc(len + 5);
     pkt[0] = 0x7e; pkt[1] = 6; pkt[2] = len & 0xff; pkt[3] = len >> 8; pkt[4] = 0;
@@ -209,17 +240,19 @@ const DRIVERS = {
 
 async function listPorts() {
   if (!SerialPort) return [];
-  const ports = await SerialPort.list();
+  // Bluetooth-porte er aldrig en DMX-dongle, så de vises ikke
+  const ports = (await SerialPort.list()).filter((p) => !isBluetooth(p));
   return ports.map((p) => ({ path: p.path, label: `${p.path} – ${p.manufacturer || p.friendlyName || 'ukendt'}${p.serialNumber ? ' (' + p.serialNumber + ')' : ''}` }));
 }
 
 // Find donglens COM-port. Den gemte port bruges, hvis det stadig er samme USB-enhed.
 // Ellers findes donglen på sit USB-id, så den virker i enhver USB-port.
+const isBluetooth = (p) => /^BTHENUM/i.test(p.pnpId || '') || /bluetooth/i.test(p.friendlyName || '');
 const usbId = (p) => (p.vendorId ? { vendorId: p.vendorId.toLowerCase(), productId: (p.productId || '').toLowerCase(), serialNumber: p.serialNumber || null } : null);
 const sameDevice = (p, u) => !!(u && p.vendorId && p.vendorId.toLowerCase() === u.vendorId && (p.productId || '').toLowerCase() === u.productId);
 async function resolvePort(cfg) {
   if (!SerialPort) throw new Error('serialport-modulet mangler');
-  const ports = await SerialPort.list();
+  const ports = (await SerialPort.list()).filter((p) => !isBluetooth(p));
   const u = cfg.usb;
   const saved = ports.find((p) => p.path === cfg.port);
   if (saved && (!u || sameDevice(saved, u))) return { path: saved.path, usb: usbId(saved) || u || null };
@@ -231,9 +264,26 @@ async function resolvePort(cfg) {
   return null;
 }
 
+// Led efter en ENTTEC-dongle på alle USB-porte (bruges, når den gemte port ikke er en dongle)
+async function findEnttecPort(exclude = []) {
+  if (!SerialPort) return null;
+  const ports = (await SerialPort.list()).filter((p) => !isBluetooth(p) && p.vendorId && !exclude.includes(p.path));
+  for (const p of ports) {
+    const port = new SerialPort({ path: p.path, baudRate: 57600, autoOpen: false });
+    try {
+      await new Promise((res, rej) => port.open((e) => (e ? rej(e) : res())));
+      port.on('error', () => {});
+      const ok = await probeEnttec(port);
+      await closeQuietly(port);
+      if (ok) return { path: p.path, usb: usbId(p) };
+    } catch { /* optaget eller kan ikke åbnes */ }
+  }
+  return null;
+}
+
 function createOutput(cfg) {
   const d = DRIVERS[cfg.driver] || DRIVERS.none;
   return new d.cls(cfg);
 }
 
-module.exports = { DRIVERS, createOutput, listPorts, findDll, resolvePort };
+module.exports = { DRIVERS, createOutput, listPorts, findDll, resolvePort, findEnttecPort };

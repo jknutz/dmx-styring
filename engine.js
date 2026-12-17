@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const EventEmitter = require('events');
-const { createOutput, resolvePort, DRIVERS } = require('./outputs');
+const { createOutput, resolvePort, findEnttecPort, DRIVERS } = require('./outputs');
 const effects = require('./effects');
 
 const SHOW_FILE = path.join(require('./paths').DATA_DIR, 'show.json');
@@ -540,7 +540,13 @@ class Engine extends EventEmitter {
       const cfg = u.output;
       if (DRIVERS[cfg.driver]?.needsPort) {
         if (!cfg.port && !cfg.usb) throw new Error('Ingen USB-port valgt');
-        const found = await resolvePort(cfg);
+        let found = await resolvePort(cfg);
+        // ENTTEC: gemt port findes ikke, eller er ikke kendt som dongle (fx Bluetooth) → led selv på USB-portene
+        if (!found && cfg.driver === 'enttecpro') {
+          const busy = this.show.universes.filter((x) => x.number !== n).map((x) => x.output?.port).filter(Boolean);
+          found = await findEnttecPort(busy);
+          if (this.outputs[n] !== out || this.stopped) return;
+        }
         if (!found) throw new Error(`Donglen${cfg.port ? ` (${cfg.port})` : ''} er ikke sat i`);
         if (found.path !== cfg.port || JSON.stringify(found.usb) !== JSON.stringify(cfg.usb || null)) {
           cfg.port = found.path; cfg.usb = found.usb;
