@@ -42,7 +42,7 @@ Tastatur: `B` = blackout, `1–9` = scene, `Esc` = ryd valg, Shift+klik = vælg 
 | Art-Net | Understøttet |
 | sACN / E1.31 | Understøttet |
 | ADJ MyDMX 2.0 / 2.1 | Understøttet (afprøvet med lamper): bruger Nicolaudies `DasHard2006.dll` |
-| ChamSys MagicDMX | **Kun via MagicQ som bro** (uprøvet, se nedenfor) |
+| ChamSys MagicDMX | Via MagicQ som sACN-bro (afprøvet, se nedenfor) |
 
 ### MyDMX 2.0 / 2.1 (afprøvet med SIUDI-9C)
 1. Installer MyDMX-softwaren fra ADJ, så Windows-driveren til donglen kommer på PC'en.
@@ -50,13 +50,13 @@ Tastatur: `B` = blackout, `1–9` = scene, `Esc` = ryd valg, Shift+klik = vælg 
 3. Under Udgange: vælg "ADJ MyDMX 2.0", og angiv den fulde sti, fx `C:\siudi\siudiUsb_developerkit\src\DasHard2006.dll`. DLL-type: 32-bit.
 4. **Har MyDMX været åben, så tag donglen ud og sæt den i igen.** MyDMX holder fast i donglen, selv efter at programmet er lukket. Ellers giver DMX-styring fejlen "Interface ikke fundet (kode -1)".
 
-### ChamSys-dongle via MagicQ (uprøvet)
-DMX-styring kan ikke tale direkte med ChamSys-donglen, men ChamSys' eget gratis MagicQ kan måske sende lyset videre:
-1. I DMX-styring: sæt et univers til **Art-Net**, IP `127.0.0.1`, Art-Net univers fx `1`.
-2. I MagicQ: *Setup → DMX I/O*. På univers 1: **Out Type** = MagicDMX, **In Type** = Art-Net, **In Uni** = 1, og vælg *Merge* (eller "Yes, Loop").
-3. Brug ikke det samme Art-Net-univers til både ind og ud i MagicQ.
+### ChamSys MagicDMX via MagicQ (afprøvet med MagicDMX Full)
+DMX-styring kan ikke tale direkte med ChamSys-donglen (protokollen er krypteret), men ChamSys' gratis MagicQ kan sende lyset videre. MagicQ skal køre i baggrunden.
+1. I DMX-styring: sæt universet til **sACN / E1.31**, sACN-univers `1`, ingen IP (multicast).
+2. I MagicQ: *Setup → View DMX I/O*. På univers 1: **Status** = Enabled, **Out type** = MagicDMX, **In type** = sACN, **In uni** = sACN 1, **Test** = Merge.
+3. Kontrol: kolonnen **In IP** i DMX I/O skal vise PC'ens IP, og **In last byte** skal ændre sig.
 
-Bemærk: Ifølge MagicQ-manualen kan MagicQ køre i demo-tilstand, når der kun er en MagicDMX tilsluttet. Det skal afprøves på din opsætning.
+Brug ikke Art-Net: MagicQ ignorerer Art-Net, der kommer fra samme PC.
 
 Begge dongles kan bruges samtidig, fx MyDMX på univers 1 og ChamSys (via MagicQ) på univers 2.
 
