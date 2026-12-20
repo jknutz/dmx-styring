@@ -69,18 +69,7 @@ Fanen **Rum** viser rummet set ovenfra med lamperne. Hver lampe vises med den fa
 
 ## Bitfocus Companion
 
-### Styr lyset fra Claude (MCP)
-`mcp/dmx-mcp.mjs` er en MCP-server, så Claude kan styre lyset live via DMX-styrings API. Den kræver kun Node 22+ (ingen pakker).
-
-Værktøjer: `dmx_status` (lamper, scener, effekter, udgange), `dmx_lamper` (lysstyrke, farve, kanaler), `dmx_scene`, `dmx_effekt`, `dmx_master` (master, blackout, sluk alt) og `dmx_gem_scene` (ny scene eller opdatér en scene).
-
-Tilføj den i Claude Code, fx i en `.mcp.json`:
-```json
-{ "mcpServers": { "dmx-styring": { "command": "node", "args": ["<sti>/dmx-styring/mcp/dmx-mcp.mjs"], "env": { "DMX_URL": "http://localhost:8080" } } } }
-```
-DMX-styring skal køre. `DMX_URL` kan pege på en anden PC, fx `http://192.168.1.50:8080`.
-
-## Companion-modul (anbefalet)
+### Companion-modul (anbefalet)
 I mappen `companion-module/` ligger et færdigt modul: `dmx-styring-0.1.0.tgz`.
 1. I Companion: gå til **Modules** → **Import module package**, og vælg `.tgz`-filen.
    (Har din Companion ikke den knap: åbn Companions startvindue → tandhjulet → *Developer modules path*, og vælg mappen `dmx-styring`.)
@@ -95,6 +84,17 @@ Se fanen **Companion** i programmet. Kort fortalt:
 - Tilføj forbindelsen **Generic: OSC** med port `9000` og send fx `/dmx/scene/1/go`.
 - Eller **Generic: HTTP Requests** med fx `http://<pc>:8080/api/cmd/scene/1/go`.
 - Feedback (aktiv scene, master, blackout) kan sendes tilbage til Companion via OSC.
+
+## Styr lyset fra Claude (MCP)
+`mcp/dmx-mcp.mjs` er en MCP-server, så Claude kan styre lyset live via DMX-styrings API. Den kræver kun Node 22+ (ingen pakker).
+
+Værktøjer: `dmx_status` (lamper, scener, effekter, udgange), `dmx_lamper` (lysstyrke, farve, kanaler), `dmx_scene`, `dmx_effekt`, `dmx_master` (master, blackout, sluk alt) og `dmx_gem_scene` (ny scene eller opdatér en scene).
+
+Tilføj den i Claude Code, fx i en `.mcp.json`:
+```json
+{ "mcpServers": { "dmx-styring": { "command": "node", "args": ["<sti>/dmx-styring/mcp/dmx-mcp.mjs"], "env": { "DMX_URL": "http://localhost:8080" } } } }
+```
+DMX-styring skal køre. `DMX_URL` kan pege på en anden PC, fx `http://192.168.1.50:8080`.
 
 ## Filer
 
