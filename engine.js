@@ -424,7 +424,12 @@ class Engine extends EventEmitter {
       s.number = n;
       this.show.scenes.sort((a, b) => a.number - b.number);
     }
-    if (patch.recapture) s.values = this.snapshot(Object.keys(s.values).length ? Object.keys(s.values) : null);
+    // Gem det nuværende lys i scenen: 'all' = alle lamper, 'selected' = kun de valgte (resten af scenen røres ikke), ellers scenens egne lamper
+    if (patch.recapture === 'all') s.values = this.snapshot(null);
+    else if (patch.recapture === 'selected') {
+      if (!patch.fixtureIds?.length) throw new Error('Ingen lamper valgt');
+      s.values = { ...s.values, ...this.snapshot(patch.fixtureIds) };
+    } else if (patch.recapture) s.values = this.snapshot(Object.keys(s.values).length ? Object.keys(s.values) : null);
     this.changed();
     return s;
   }

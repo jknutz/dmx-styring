@@ -331,13 +331,28 @@ function sceneDialog(scene) {
       isNew ? h('label', { class: 'field' }, 'Gem', which) : null),
     isNew ? h('p', { class: 'hint' }, 'Scenen gemmer lyset, som det ser ud lige nu. Lamper, der ikke er med i scenen, bliver ikke ændret, når scenen startes.') : null,
   ];
+  if (!isNew) {
+    const count = S.show.fixtures.filter((f) => scene.values[f.id]).length;
+    const total = S.show.fixtures.length, sel = [...S.sel];
+    const lamps = (n) => `${n} ${n === 1 ? 'lampe' : 'lamper'}`;
+    const scope = h('select', {},
+      count ? h('option', { value: 'scene' }, `Scenens egne lamper (${count} af ${total})`) : null,
+      h('option', { value: 'all' }, `Alle lamper (${total}) – tager også nye lamper med`),
+      sel.length ? h('option', { value: 'selected' }, `Kun de valgte på Live (${sel.length}) – tilføjer eller opdaterer dem`) : null);
+    body.push(h('label', { class: 'field', style: { marginTop: '16px' } }, 'Gem det nuværende lys for', scope),
+      h('p', { class: 'hint' }, 'Vil du kun ændre eller tilføje enkelte lamper, så vælg dem på Live først. Så bliver resten af scenen ikke rørt.'),
+      h('button', { class: 'btn', onclick: async () => {
+        const what = { scene: `scenens ${lamps(count)}`, all: `alle ${lamps(total)}`, selected: `de valgte ${lamps(sel.length)}` }[scope.value];
+        if (!confirm(`Gem det nuværende lys i "${scene.name}" for ${what}?`)) return;
+        try {
+          await api('PUT', `scenes/${scene.id}`, { recapture: scope.value, fixtureIds: sel });
+          toast('Scenen er opdateret'); closeDialog();
+        } catch (e) { toast(e.message, true); }
+      } }, 'Overskriv med nuværende lys'));
+  }
   const footer = [];
   if (!isNew) {
     footer.push(h('button', { class: 'btn danger', onclick: async () => { if (confirm(`Slet scenen "${scene.name}"?`)) { await api('DELETE', `scenes/${scene.id}`); closeDialog(); } } }, 'Slet'));
-    footer.push(h('button', { class: 'btn', onclick: async () => {
-      if (!confirm('Overskriv scenen med det lys, der er tændt lige nu?')) return;
-      await api('PUT', `scenes/${scene.id}`, { recapture: true }); toast('Scenen er opdateret'); closeDialog();
-    } }, 'Overskriv med nuværende lys'));
     footer.push(h('span', { class: 'spacer' }));
   }
   footer.push(h('button', { class: 'btn', onclick: closeDialog }, 'Annuller'));
