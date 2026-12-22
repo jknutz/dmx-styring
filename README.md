@@ -85,6 +85,14 @@ Se fanen **Companion** i programmet. Kort fortalt:
 - Eller **Generic: HTTP Requests** med fx `http://<pc>:8080/api/cmd/scene/1/go`.
 - Feedback (aktiv scene, master, blackout) kan sendes tilbage til Companion via OSC.
 
+## Følg FreeShow
+I fanen Companion kan **Følg FreeShow** slås til. Så skifter lyset selv efter det, FreeShow viser (REST-API på port 5506 skal være slået til i FreeShow):
+- **Sang** live → scenen, der passer til baggrundsvideoen (liste "del af filnavn = scene"), ellers standard-sangscenen.
+- **Tekst** der ikke er en sang, eller tom skærm før en **sektion** i programmet (Velkomst, Prædiken, Juleevangeliet …) → tale-scenen (dæmpede floods).
+- **Film** fra programmet (video der ikke looper) → film-scenen.
+
+Lyset skifter kun, når FreeShow skifter, så manuel styring imellem får lov at blive. Til/fra også med `/dmx/freeshow/toggle` (OSC) eller `/api/cmd/freeshow/on|off|toggle`. Kan også køre alene fra en anden PC: `node freeshow-follow.js --dmx http://<pc>:8080 --freeshow http://<pc>:5506` (`--prove` = vis kun, skift ikke lys).
+
 ## Styr lyset fra Claude (MCP)
 `mcp/dmx-mcp.mjs` er en MCP-server, så Claude kan styre lyset live via DMX-styrings API. Den kræver kun Node 22+ (ingen pakker).
 

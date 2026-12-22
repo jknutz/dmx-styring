@@ -11,11 +11,25 @@ const { DRIVERS, listPorts, findDll } = require('./outputs');
 const osc = require('./osc');
 const aiRoom = require('./ai-room');
 const effectsLib = require('./effects');
+const freeshowFollow = require('./freeshow-follow');
 
 const PORT = Number(process.env.PORT || 8080);
 const PUBLIC = path.join(__dirname, 'public');
 const { DATA_DIR: DATA } = require('./paths');
 const engine = new Engine();
+
+// Følg FreeShow (slås til i fanen Companion, via /api/cmd/freeshow/on|off|toggle eller OSC /dmx/freeshow/...)
+const follower = freeshowFollow.createFollower({
+  dmxUrl: `http://127.0.0.1:${PORT}`,
+  getConfig: () => engine.show.settings.freeshow,
+});
+function setFollow(on) {
+  const cur = freeshowFollow.config(engine.show.settings.freeshow);
+  const enabled = on === 'toggle' ? !cur.enabled : !!on;
+  engine.show.settings.freeshow = { ...(engine.show.settings.freeshow || {}), enabled };
+  if (enabled) follower.reset();
+  engine.changed();
+}
 
 // ---------- Fælles kommandoer (bruges af både OSC og HTTP fra Companion) ----------
 function pct(v) { return Math.round((Math.max(0, Math.min(100, Number(v) || 0)) / 100) * 255); }
@@ -33,6 +47,7 @@ function command(parts, args) {
       return;
     }
     case 'off': return engine.allOff(arg0 === undefined || arg0 === '' ? undefined : Number(arg0));
+    case 'freeshow': return setFollow(b === 'on' ? true : b === 'off' ? false : 'toggle');
     case 'effect': {
       // /dmx/effect/stop = stop alle effekter, /dmx/effect/<nr>/start|stop|toggle
       if (b === 'stop' || b === 'stopall') return engine.stopAllEffects();
@@ -142,6 +157,13 @@ async function api(req, res, url) {
     case 'PUT ai':
       aiRoom.setApiKey(body.apiKey);
       return send(res, 200, { hasKey: aiRoom.hasKey() });
+    case 'GET freeshow':
+      return send(res, 200, { config: freeshowFollow.config(engine.show.settings.freeshow), status: follower.status });
+    case 'PUT freeshow':
+      engine.show.settings.freeshow = { ...freeshowFollow.config(engine.show.settings.freeshow), ...body };
+      follower.reset();
+      engine.changed();
+      return send(res, 200, { config: freeshowFollow.config(engine.show.settings.freeshow), status: follower.status });
     case 'GET info':
       return send(res, 200, { ips: lanIps(), port: PORT, oscPort: engine.show.settings.oscPort });
     case 'GET generic':
@@ -348,6 +370,7 @@ const ready = new Promise((resolve, reject) => {
   });
   server.listen(PORT, '0.0.0.0', () => {
     restartOsc();
+    follower.start();
     const ips = lanIps();
     console.log('');
     console.log('  DMX-styring kører');

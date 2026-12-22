@@ -646,6 +646,8 @@ async function renderCompanion() {
         catch (e) { toast(e.message, true); }
       } }, 'Gem'))));
 
+  v.append(await freeshowCard());
+
   const cmds = [
     ['Start scene (nummer)', '/dmx/scene/1/go', '', 'cmd/scene/1/go'],
     ['Start scene med egen fade (sek.)', '/dmx/scene/1/go', '3', 'cmd/scene/1/go?fade=3'],
@@ -663,6 +665,8 @@ async function renderCompanion() {
     ['Effekt til/fra (nummer)', '/dmx/effect/1/toggle', '', 'cmd/effect/1/toggle'],
     ['Start / stop effekt', '/dmx/effect/1/start', '', 'cmd/effect/1/stop'],
     ['Stop alle effekter', '/dmx/effect/stop', '', 'cmd/effect/stop'],
+    ['Følg FreeShow til/fra', '/dmx/freeshow/toggle', '', 'cmd/freeshow/toggle'],
+    ['Følg FreeShow til / fra', '/dmx/freeshow/on', '', 'cmd/freeshow/off'],
   ];
   v.append(h('div', { class: 'card', style: { overflow: 'auto' } },
     h('h3', { style: { marginTop: 0 } }, 'Kommandoer'),
@@ -682,6 +686,48 @@ async function renderCompanion() {
       [['/dmx/scene/<n>/active', '1 når scenen er aktiv, ellers 0'], ['/dmx/scene/<n>/name', 'Scenens navn (tekst)'], ['/dmx/scene/active', 'Nummer på aktiv scene (0 = ingen)'],
         ['/dmx/master', 'Master i procent'], ['/dmx/blackout', '1 når blackout er slået til']].map(([p, d]) => h('tr', {}, h('td', {}, h('code', {}, p)), h('td', {}, d))))),
     h('p', { class: 'hint' }, `Status kan også hentes som JSON: ${base}/api/state`)));
+}
+
+// ================= Følg FreeShow =================
+async function freeshowCard() {
+  const { config: c, status } = await api('GET', 'freeshow').catch(() => ({ config: {}, status: {} }));
+  const scenes = S.show.scenes.map((s) => s.name);
+  const pick = (val) => h('select', {}, scenes.map((n) => h('option', { value: n, selected: n === val }, n)));
+  const enabled = h('input', { type: 'checkbox', checked: !!c.enabled });
+  const url = h('input', { type: 'text', value: c.freeshowUrl || 'http://127.0.0.1:5506' });
+  const song = pick(c.songScene), talk = pick(c.talkScene), video = pick(c.videoScene);
+  const grace = h('input', { type: 'number', min: 0, step: 1, value: c.graceSeconds ?? 4 });
+  const bgs = h('textarea', { rows: 5, style: { width: '100%', fontFamily: 'monospace' } },
+    (c.backgrounds || []).map((b) => `${b.match} = ${b.scene}`).join('\n'));
+  const stat = h('p', { class: 'hint' });
+  const showStatus = (st) => {
+    stat.textContent = !st.running ? 'Slået fra.' : st.lastError ? `Fejl: ${st.lastError}` : `Følger FreeShow. ${st.detail || 'Venter på FreeShow …'}${st.scene ? ` → ${st.scene}` : ''}`;
+  };
+  showStatus(status);
+  const iv = setInterval(async () => {
+    if (!stat.isConnected) return clearInterval(iv);
+    try { showStatus((await api('GET', 'freeshow')).status); } catch { /* */ }
+  }, 2000);
+  return h('div', { class: 'card' },
+    h('h3', { style: { marginTop: 0 } }, 'Følg FreeShow'),
+    h('p', { class: 'hint' }, 'Lyset skifter selv efter FreeShow: sange får scenen der passer til baggrundsvideoen, tekst og sektioner (Velkomst, Prædiken, Juleevangeliet …) får tale-scenen, og film får film-scenen. Ryd sangteksten i FreeShow, når der skal tales, så skifter lyset. Lyset ændres kun, når FreeShow skifter, så du kan stadig styre manuelt imellem.'),
+    h('label', { class: 'row', style: { gap: '8px', alignItems: 'center' } }, enabled, h('b', {}, 'Følg FreeShow')),
+    h('div', { class: 'grid-form' },
+      h('label', { class: 'field' }, 'FreeShow-adresse', url),
+      h('label', { class: 'field' }, 'Sang (ukendt baggrund)', song),
+      h('label', { class: 'field' }, 'Tale / prædiken', talk),
+      h('label', { class: 'field' }, 'Film', video),
+      h('label', { class: 'field' }, 'Vent før tale-lys (s)', grace)),
+    h('label', { class: 'field' }, 'Baggrunde: "del af filnavn = scene", én pr. linje', bgs),
+    stat,
+    h('div', { class: 'row end', style: { marginTop: '12px' } }, h('button', { class: 'btn primary', onclick: async () => {
+      const backgrounds = bgs.value.split('\n').map((l) => l.split('=')).filter((x) => x.length >= 2 && x[0].trim())
+        .map(([m, ...r]) => ({ match: m.trim(), scene: r.join('=').trim() }));
+      try {
+        const r = await api('PUT', 'freeshow', { enabled: enabled.checked, freeshowUrl: url.value.trim(), songScene: song.value, talkScene: talk.value, videoScene: video.value, graceSeconds: Number(grace.value), backgrounds });
+        showStatus(r.status); toast('Gemt');
+      } catch (e) { toast(e.message, true); }
+    } }, 'Gem')));
 }
 
 // ================= Dialog =================
