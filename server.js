@@ -334,6 +334,7 @@ function sendFeedback(force = false) {
     ['/dmx/master', [{ type: 'i', value: Math.round((engine.master / 255) * 100) }]],
     ['/dmx/blackout', [{ type: 'i', value: engine.blackout ? 1 : 0 }]],
     ['/dmx/scene/active', [{ type: 'i', value: engine.scene(engine.activeScene)?.number ?? 0 }]],
+    ['/dmx/freeshow/active', [{ type: 'i', value: freeshowFollow.config(engine.show.settings.freeshow).enabled ? 1 : 0 }]],
   ];
   for (const s of engine.show.scenes) {
     msgs.push([`/dmx/scene/${s.number}/active`, [{ type: 'i', value: s.id === engine.activeScene ? 1 : 0 }]]);

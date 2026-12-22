@@ -91,7 +91,7 @@ I fanen Companion kan **Følg FreeShow** slås til. Så skifter lyset selv efter
 - **Tekst** der ikke er en sang, eller tom skærm før en **sektion** i programmet (Velkomst, Prædiken, Juleevangeliet …) → tale-scenen (dæmpede floods).
 - **Film** fra programmet (video der ikke looper) → film-scenen.
 
-Lyset skifter kun, når FreeShow skifter, så manuel styring imellem får lov at blive. Til/fra også med `/dmx/freeshow/toggle` (OSC) eller `/api/cmd/freeshow/on|off|toggle`. Kan også køre alene fra en anden PC: `node freeshow-follow.js --dmx http://<pc>:8080 --freeshow http://<pc>:5506` (`--prove` = vis kun, skift ikke lys).
+Lyset skifter kun, når FreeShow skifter, så manuel styring imellem får lov at blive. Til/fra også med `/dmx/freeshow/toggle` (OSC) eller `/api/cmd/freeshow/on|off|toggle`; feedback `/dmx/freeshow/active` (1/0) så en Companion-knap kan lyse. Kan også køre alene fra en anden PC: `node freeshow-follow.js --dmx http://<pc>:8080 --freeshow http://<pc>:5506` (`--prove` = vis kun, skift ikke lys).
 
 ## Styr lyset fra Claude (MCP)
 `mcp/dmx-mcp.mjs` er en MCP-server, så Claude kan styre lyset live via DMX-styrings API. Den kræver kun Node 22+ (ingen pakker).

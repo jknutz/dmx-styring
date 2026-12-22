@@ -684,7 +684,7 @@ async function renderCompanion() {
   v.append(h('div', { class: 'card' }, h('h3', { style: { marginTop: 0 } }, 'Feedback (sendes til Companion)'),
     h('table', { class: 'cmd-table' }, h('tbody', {},
       [['/dmx/scene/<n>/active', '1 når scenen er aktiv, ellers 0'], ['/dmx/scene/<n>/name', 'Scenens navn (tekst)'], ['/dmx/scene/active', 'Nummer på aktiv scene (0 = ingen)'],
-        ['/dmx/master', 'Master i procent'], ['/dmx/blackout', '1 når blackout er slået til']].map(([p, d]) => h('tr', {}, h('td', {}, h('code', {}, p)), h('td', {}, d))))),
+        ['/dmx/master', 'Master i procent'], ['/dmx/blackout', '1 når blackout er slået til'], ['/dmx/freeshow/active', '1 når Følg FreeShow er slået til']].map(([p, d]) => h('tr', {}, h('td', {}, h('code', {}, p)), h('td', {}, d))))),
     h('p', { class: 'hint' }, `Status kan også hentes som JSON: ${base}/api/state`)));
 }
 
